@@ -1,4 +1,4 @@
-FROM atlasamglab/stats-base:root6.28.04 as base
+FROM rootproject/root:6.36.00-ubuntu25.04 as base
 
 SHELL [ "/bin/bash", "-c" ]
 
