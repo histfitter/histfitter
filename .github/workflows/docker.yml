@@ -45,7 +45,6 @@ jobs:
         run: |
           DOCKER_IMAGE=histfitter/histfitter
           VERSION=latest
-          HISTFITTER_VERSION=v1.0.1
           REPO_NAME_LOWERCASE="${REPO_NAME,,}"
           if [[ $GITHUB_REF == refs/tags/* ]]; then
             VERSION=${GITHUB_REF#refs/tags/}
@@ -53,7 +52,7 @@ jobs:
             VERSION=pr-${PR_NUMBER}
           fi
           TAGS="${DOCKER_IMAGE}:${VERSION}"
-          TAGS="$TAGS,${DOCKER_IMAGE}:latest,${DOCKER_IMAGE}:${HISTFITTER_VERSION},${DOCKER_IMAGE}:sha-${GITHUB_SHA::8}"
+          TAGS="$TAGS,${DOCKER_IMAGE}:latest,${DOCKER_IMAGE}:sha-${GITHUB_SHA::8}"
           # Releases also have GITHUB_REFs that are tags, so reuse VERSION
           if [ "${EVENT_NAME}" = "release" ]; then
             TAGS="$TAGS,${DOCKER_IMAGE}:latest-stable,ghcr.io/${REPO_NAME_LOWERCASE}:latest-stable,ghcr.io/${REPO_NAME_LOWERCASE}:${VERSION}"
@@ -62,7 +61,6 @@ jobs:
           echo ::set-output name=tags::${TAGS}
           echo ::set-output name=created::$(date -u +'%Y-%m-%dT%H:%M:%SZ')
           echo ::set-output name=repo_name_lowercase::"${REPO_NAME_LOWERCASE}"
-          echo ::set-output name=histfitter_version::"${HISTFITTER_VERSION}"
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@96fe6ef7f33517b61c61be40b68a1882f3264fb8 # v4.2.0
@@ -110,20 +108,15 @@ jobs:
       - name: Run pytest tests
         run: >-
           docker run --rm
-          -w /usr/local/workdir
           histfitter/histfitter:sha-${GITHUB_SHA::8}
           'python -m pip install "pytest~=6.2" && \
-           python -m pip install "pytest-order" && \
-           . /usr/local/install/bin/setup_histfitter.sh -t && \
            python -m pytest test'
 
       - name: Run tutorial check
         run: >-
           docker run --rm
-          -w /usr/local/workdir
           histfitter/histfitter:sha-${GITHUB_SHA::8}
-          '. /usr/local/install/bin/setup_histfitter.sh -t && \
-           HistFitter.py -w -f ./analysis/tutorial/MyUserAnalysis.py'
+          'HistFitter.py -w -f ./analysis/tutorial/MyUserAnalysis.py'
 
       - name: Build and publish to registry
         # every PR will trigger a push event on master, so check the push event is actually coming from master

@@ -1,0 +1,16 @@
+# Keep local environments, caches, build outputs and VCS data out of the
+# Docker build context.
+.git
+.github
+.venv
+venv
+.mypy_cache
+.pytest_cache
+**/__pycache__
+**/*.pyc
+build
+install
+results
+*.bak
+Dockerfile
+.dockerignore
